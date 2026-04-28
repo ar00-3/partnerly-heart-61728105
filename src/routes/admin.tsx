@@ -85,10 +85,13 @@ function LoginPage() {
 }
 
 function AdminPage() {
-  const { settings, update, addAnnouncement, removeAnnouncement, reset } = useSiteSettings();
+  const { settings, update, addAnnouncement, removeAnnouncement, reset, logout, currentUsername, updateCreds } = useSiteSettings();
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
+  const [newUser, setNewUser] = useState(currentUsername);
+  const [newPass, setNewPass] = useState("");
+  const [credMsg, setCredMsg] = useState("");
 
   const flash = () => {
     setSavedAt(Date.now());
@@ -97,14 +100,22 @@ function AdminPage() {
 
   return (
     <section className="container mx-auto max-w-3xl px-6 py-16">
-      <div className="mb-8">
-        <span className="inline-flex items-center rounded-full border border-border2 bg-accent-soft px-3 py-1 text-xs font-medium text-accent2">
-          Local admin · saved in your browser
-        </span>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">Site Admin</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Edit site content below. Changes are stored on this device only (localStorage) and apply instantly across the site.
-        </p>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center rounded-full border border-border2 bg-accent-soft px-3 py-1 text-xs font-medium text-accent2">
+            Signed in as {currentUsername} · local admin
+          </span>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">Site Admin</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Edit site content below. Changes are stored on this device only (localStorage) and apply instantly across the site.
+          </p>
+        </div>
+        <button
+          onClick={logout}
+          className="rounded-md border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent-soft hover:text-foreground"
+        >
+          🔓 Logout
+        </button>
       </div>
 
       <div className="space-y-6">
@@ -122,6 +133,26 @@ function AdminPage() {
 
         <Card title="Contact">
           <Field label="Contact email" value={settings.contactEmail} onChange={(v) => { update({ contactEmail: v }); flash(); }} />
+        </Card>
+
+        <Card title="Admin credentials">
+          <Field label="Username" value={newUser} onChange={setNewUser} />
+          <Field label="New password (leave blank to keep current)" value={newPass} onChange={setNewPass} />
+          <button
+            onClick={() => {
+              const u = newUser.trim();
+              if (!u) { setCredMsg("Username cannot be empty."); return; }
+              if (newPass && newPass.length < 4) { setCredMsg("Password must be at least 4 characters."); return; }
+              updateCreds({ username: u, password: newPass || (prompt("Re-enter current password to confirm username change") ?? "") });
+              setCredMsg("✓ Credentials updated. Use them next sign-in.");
+              setNewPass("");
+              setTimeout(() => setCredMsg(""), 2500);
+            }}
+            className="rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] hover:bg-accent2"
+          >
+            Update credentials
+          </button>
+          {credMsg && <p className="text-xs text-muted-foreground">{credMsg}</p>}
         </Card>
 
         <Card title="Announcements">
