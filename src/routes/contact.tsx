@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageCircle, MapPin } from "lucide-react";
+import { z } from "zod";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -13,7 +15,38 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100, "Name too long"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email is required")
+    .max(255, "Email too long")
+    .email("Please enter a valid email address"),
+  topic: z.string(),
+  message: z.string().trim().min(1, "Message is required").max(1000, "Message too long"),
+});
+
 function ContactPage() {
+  const [form, setForm] = useState({ name: "", email: "", topic: "General question", message: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [success, setSuccess] = useState(false);
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSuccess(false);
+    const result = contactSchema.safeParse(form);
+    if (!result.success) {
+      const map: Record<string, string> = {};
+      for (const issue of result.error.issues) map[issue.path[0] as string] = issue.message;
+      setErrors(map);
+      return;
+    }
+    setErrors({});
+    setSuccess(true);
+    setForm({ name: "", email: "", topic: "General question", message: "" });
+  };
+
   return (
     <section className="py-20">
       <div className="container mx-auto max-w-5xl px-6">
@@ -34,30 +67,55 @@ function ContactPage() {
             <ContactCard icon={<MapPin size={18} />} title="Based in" body="South Asia · Remote-first" />
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              alert("Thanks! We'll get back to you shortly.");
-            }}
-            className="surface-card space-y-4 p-7"
-          >
-            <Field label="Your name">
-              <input required className="form-field" placeholder="Jane Doe" />
+          <form onSubmit={onSubmit} noValidate className="surface-card space-y-4 p-7">
+            <Field label="Your name" error={errors.name}>
+              <input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                maxLength={100}
+                className="form-field"
+                placeholder="Jane Doe"
+              />
             </Field>
-            <Field label="Email address">
-              <input required type="email" className="form-field" placeholder="you@example.com" />
+            <Field label="Email address" error={errors.email}>
+              <input
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                maxLength={255}
+                className="form-field"
+                placeholder="you@example.com"
+              />
             </Field>
             <Field label="What can we help with?">
-              <select className="form-field">
+              <select
+                value={form.topic}
+                onChange={(e) => setForm({ ...form, topic: e.target.value })}
+                className="form-field"
+              >
                 <option>General question</option>
                 <option>Program enrolment</option>
                 <option>Mentorship</option>
                 <option>Partnership</option>
               </select>
             </Field>
-            <Field label="Message">
-              <textarea required rows={5} className="form-field resize-y" placeholder="Tell us a bit more…" />
+            <Field label="Message" error={errors.message}>
+              <textarea
+                value={form.message}
+                onChange={(e) => setForm({ ...form, message: e.target.value })}
+                rows={5}
+                maxLength={1000}
+                className="form-field resize-y"
+                placeholder="Tell us a bit more…"
+              />
             </Field>
+            {success && (
+              <p className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
+                ✓ Thanks! We'll get back to you shortly.
+              </p>
+            )}
             <button
               type="submit"
               className="w-full rounded-md bg-accent px-5 py-3 font-display text-sm font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] transition-all hover:bg-accent2"
@@ -101,11 +159,12 @@ function ContactCard({ icon, title, body }: { icon: React.ReactNode; title: stri
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children, error }: { label: string; children: React.ReactNode; error?: string }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</span>
       {children}
+      {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
     </label>
   );
 }

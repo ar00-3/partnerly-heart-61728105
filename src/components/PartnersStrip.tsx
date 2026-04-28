@@ -7,21 +7,17 @@ export function PartnersStrip() {
         <p className="mb-6 text-center font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Trusted Partners
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+        <div className="flex flex-wrap items-center justify-center gap-x-14 gap-y-6">
           {partners.map((p) => (
-            <div
-              key={p.name}
-              className="group flex flex-col items-center gap-2 opacity-70 transition-opacity hover:opacity-100"
-            >
-              <div className="flex h-14 w-28 items-center justify-center overflow-hidden rounded-md bg-white/95 p-1.5">
-                <img
-                  src={p.logo}
-                  alt={`${p.name} logo`}
-                  className="max-h-full max-w-full object-contain"
-                  loading="lazy"
-                />
-              </div>
-              <span className="font-display text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-text3">
+            <div key={p.name} className="flex flex-col items-center gap-2 opacity-65">
+              <img
+                src={p.logo}
+                alt={`${p.name} logo`}
+                loading="lazy"
+                className="h-11 w-auto object-contain"
+                style={{ filter: "brightness(0) invert(1)" }}
+              />
+              <span className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-text3">
                 {p.name}
               </span>
             </div>
