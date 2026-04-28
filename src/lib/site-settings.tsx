@@ -53,11 +53,16 @@ const SettingsContext = createContext<Ctx | null>(null);
 
 export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
+  const [creds, setCreds] = useState(defaultCreds);
+  const [isAuthed, setIsAuthed] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setSettings({ ...defaultSettings, ...JSON.parse(raw) });
+      const c = localStorage.getItem(CREDS_KEY);
+      if (c) setCreds({ ...defaultCreds, ...JSON.parse(c) });
+      if (sessionStorage.getItem(SESSION_KEY) === "1") setIsAuthed(true);
     } catch {
       /* ignore */
     }
@@ -84,8 +89,26 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
       removeAnnouncement: (id) =>
         persist({ ...settings, announcements: settings.announcements.filter((x) => x.id !== id) }),
       reset: () => persist(defaultSettings),
+      isAuthed,
+      currentUsername: creds.username,
+      login: (username, password) => {
+        if (username.trim() === creds.username && password === creds.password) {
+          setIsAuthed(true);
+          try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* ignore */ }
+          return true;
+        }
+        return false;
+      },
+      logout: () => {
+        setIsAuthed(false);
+        try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+      },
+      updateCreds: (next) => {
+        setCreds(next);
+        try { localStorage.setItem(CREDS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      },
     }),
-    [settings, persist],
+    [settings, persist, isAuthed, creds],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
