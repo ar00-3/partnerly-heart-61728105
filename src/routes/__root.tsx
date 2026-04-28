@@ -1,6 +1,7 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteSettingsProvider } from "@/lib/site-settings";
 
 import appCss from "../styles.css?url";
 
@@ -69,12 +70,14 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <main className="flex-1 pt-[63px]">
-        <Outlet />
-      </main>
-      <SiteFooter />
-    </div>
+    <SiteSettingsProvider>
+      <div className="flex min-h-screen flex-col bg-background">
+        <SiteHeader />
+        <main className="flex-1 pt-[63px]">
+          <Outlet />
+        </main>
+        <SiteFooter />
+      </div>
+    </SiteSettingsProvider>
   );
 }

@@ -1,15 +1,20 @@
 import { Link } from "@tanstack/react-router";
+import { useSiteSettings } from "@/lib/site-settings";
+import logoUrl from "@/assets/leap-skills-logo.jpg";
 
 export function SiteFooter() {
+  const { settings } = useSiteSettings();
   return (
     <footer className="border-t border-border pt-10 text-text3">
       <div className="container mx-auto max-w-6xl px-6">
         <div className="grid gap-10 pb-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent2 font-display text-sm font-bold text-white">
-              L
-            </div>
-            <div className="font-display text-base font-bold text-foreground">Leap Skills</div>
+            <img
+              src={logoUrl}
+              alt={`${settings.brandName} logo`}
+              className="mb-3 h-12 w-12 rounded-full bg-white object-contain p-0.5 ring-1 ring-border"
+            />
+            <div className="font-display text-base font-bold text-foreground">{settings.brandName}</div>
             <p className="mt-2 max-w-[260px] text-sm leading-relaxed text-muted-foreground">
               Bridging the gap between learning and your career with practical projects, mentorship, and real partner networks.
             </p>
@@ -37,7 +42,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-4">
-          <span className="text-xs">© {new Date().getFullYear()} Leap Skills. All rights reserved.</span>
+          <span className="text-xs">© {new Date().getFullYear()} {settings.brandName}. All rights reserved.</span>
           <span className="text-xs text-muted-foreground">Learn. Build. Leap.</span>
         </div>
       </div>
