@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings";
+import logoUrl from "@/assets/leap-skills-logo.jpg";
 
 const links = [
   { to: "/", label: "Home" },
@@ -9,11 +11,13 @@ const links = [
   { to: "/about", label: "About" },
   { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },
+  { to: "/admin", label: "Admin" },
 ] as const;
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { settings } = useSiteSettings();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -29,12 +33,14 @@ export function SiteHeader() {
       }`}
       style={{ background: "color-mix(in oklab, var(--background) 88%, transparent)" }}
     >
-      <div className="container mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3.5">
+      <div className="container mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
         <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-accent2/40 bg-gradient-to-br from-accent to-accent2 font-display text-sm font-bold text-white">
-            L
-          </div>
-          <span className="font-display text-base font-bold tracking-tight">Leap Skills</span>
+          <img
+            src={logoUrl}
+            alt={`${settings.brandName} logo`}
+            className="h-10 w-10 rounded-full bg-white object-contain p-0.5 ring-1 ring-border"
+          />
+          <span className="font-display text-base font-bold tracking-tight">{settings.brandName}</span>
         </Link>
 
         <nav className="hidden items-center gap-0.5 md:flex">
@@ -57,7 +63,7 @@ export function SiteHeader() {
             hash="waitlist"
             className="hidden rounded-md bg-accent px-4 py-2 font-display text-xs font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] transition-all hover:-translate-y-0.5 hover:bg-accent2 sm:inline-flex"
           >
-            Join Waitlist
+            {settings.ctaLabel}
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}
