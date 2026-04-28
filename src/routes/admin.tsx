@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSiteSettings, defaultSettings } from "@/lib/site-settings";
+import logoUrl from "@/assets/leap-skills-logo.jpg";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -9,8 +10,79 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminPage,
+  component: AdminGate,
 });
+
+function AdminGate() {
+  const { isAuthed } = useSiteSettings();
+  return isAuthed ? <AdminPage /> : <LoginPage />;
+}
+
+function LoginPage() {
+  const { login } = useSiteSettings();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username.trim() || !password) {
+      setError("Username and password are required.");
+      return;
+    }
+    if (!login(username, password)) {
+      setError("❌ Invalid credentials. Please try again.");
+      setPassword("");
+      return;
+    }
+    setError("");
+  };
+
+  return (
+    <section className="flex min-h-[70vh] items-center justify-center px-6 py-16">
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-sm rounded-xl border border-border bg-card p-8 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+      >
+        <div className="mb-6 flex items-center gap-3">
+          <img src={logoUrl} alt="Leap Skills" className="h-10 w-10 rounded-full bg-white object-contain p-0.5" />
+          <span className="font-display text-base font-bold">Leap Skills Admin</span>
+        </div>
+        <label className="mb-3 block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">Username</span>
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            placeholder="admin"
+            className="w-full rounded-md border border-border bg-bg2 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+          />
+        </label>
+        <label className="mb-2 block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">Password</span>
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            className="w-full rounded-md border border-border bg-bg2 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+          />
+        </label>
+        {error && <p className="mb-2 text-xs text-destructive">{error}</p>}
+        <button
+          type="submit"
+          className="mt-3 w-full rounded-md bg-accent px-4 py-2.5 font-display text-sm font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] hover:bg-accent2"
+        >
+          Sign in
+        </button>
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">
+          Default: <code className="text-accent2">admin</code> / <code className="text-accent2">leap123</code>
+        </p>
+      </form>
+    </section>
+  );
+}
 
 function AdminPage() {
   const { settings, update, addAnnouncement, removeAnnouncement, reset } = useSiteSettings();
