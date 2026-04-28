@@ -18,6 +18,8 @@ export type SiteSettings = {
 };
 
 const STORAGE_KEY = "leap-skills:site-settings:v1";
+const CREDS_KEY = "leap-skills:admin-creds:v1";
+const SESSION_KEY = "leap-skills:admin-session:v1";
 
 export const defaultSettings: SiteSettings = {
   brandName: "Leap Skills",
@@ -31,12 +33,20 @@ export const defaultSettings: SiteSettings = {
   announcements: [],
 };
 
+export const defaultCreds = { username: "admin", password: "leap123" };
+
 type Ctx = {
   settings: SiteSettings;
   update: (patch: Partial<SiteSettings>) => void;
   addAnnouncement: (a: Omit<SiteAnnouncement, "id">) => void;
   removeAnnouncement: (id: string) => void;
   reset: () => void;
+  // auth
+  isAuthed: boolean;
+  login: (username: string, password: string) => boolean;
+  logout: () => void;
+  updateCreds: (next: { username: string; password: string }) => void;
+  currentUsername: string;
 };
 
 const SettingsContext = createContext<Ctx | null>(null);
