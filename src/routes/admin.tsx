@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSiteSettings, defaultSettings } from "@/lib/site-settings";
+import logoUrl from "@/assets/leap-skills-logo.jpg";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -9,14 +10,88 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminPage,
+  component: AdminGate,
 });
 
+function AdminGate() {
+  const { isAuthed } = useSiteSettings();
+  return isAuthed ? <AdminPage /> : <LoginPage />;
+}
+
+function LoginPage() {
+  const { login } = useSiteSettings();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username.trim() || !password) {
+      setError("Username and password are required.");
+      return;
+    }
+    if (!login(username, password)) {
+      setError("❌ Invalid credentials. Please try again.");
+      setPassword("");
+      return;
+    }
+    setError("");
+  };
+
+  return (
+    <section className="flex min-h-[70vh] items-center justify-center px-6 py-16">
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-sm rounded-xl border border-border bg-card p-8 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+      >
+        <div className="mb-6 flex items-center gap-3">
+          <img src={logoUrl} alt="Leap Skills" className="h-10 w-10 rounded-full bg-white object-contain p-0.5" />
+          <span className="font-display text-base font-bold">Leap Skills Admin</span>
+        </div>
+        <label className="mb-3 block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">Username</span>
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            placeholder="admin"
+            className="w-full rounded-md border border-border bg-bg2 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+          />
+        </label>
+        <label className="mb-2 block">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">Password</span>
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            className="w-full rounded-md border border-border bg-bg2 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+          />
+        </label>
+        {error && <p className="mb-2 text-xs text-destructive">{error}</p>}
+        <button
+          type="submit"
+          className="mt-3 w-full rounded-md bg-accent px-4 py-2.5 font-display text-sm font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] hover:bg-accent2"
+        >
+          Sign in
+        </button>
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">
+          Default: <code className="text-accent2">admin</code> / <code className="text-accent2">leap123</code>
+        </p>
+      </form>
+    </section>
+  );
+}
+
 function AdminPage() {
-  const { settings, update, addAnnouncement, removeAnnouncement, reset } = useSiteSettings();
+  const { settings, update, addAnnouncement, removeAnnouncement, reset, logout, currentUsername, updateCreds } = useSiteSettings();
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
+  const [newUser, setNewUser] = useState(currentUsername);
+  const [newPass, setNewPass] = useState("");
+  const [credMsg, setCredMsg] = useState("");
 
   const flash = () => {
     setSavedAt(Date.now());
@@ -25,14 +100,22 @@ function AdminPage() {
 
   return (
     <section className="container mx-auto max-w-3xl px-6 py-16">
-      <div className="mb-8">
-        <span className="inline-flex items-center rounded-full border border-border2 bg-accent-soft px-3 py-1 text-xs font-medium text-accent2">
-          Local admin · saved in your browser
-        </span>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">Site Admin</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Edit site content below. Changes are stored on this device only (localStorage) and apply instantly across the site.
-        </p>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center rounded-full border border-border2 bg-accent-soft px-3 py-1 text-xs font-medium text-accent2">
+            Signed in as {currentUsername} · local admin
+          </span>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">Site Admin</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Edit site content below. Changes are stored on this device only (localStorage) and apply instantly across the site.
+          </p>
+        </div>
+        <button
+          onClick={logout}
+          className="rounded-md border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent-soft hover:text-foreground"
+        >
+          🔓 Logout
+        </button>
       </div>
 
       <div className="space-y-6">
@@ -50,6 +133,26 @@ function AdminPage() {
 
         <Card title="Contact">
           <Field label="Contact email" value={settings.contactEmail} onChange={(v) => { update({ contactEmail: v }); flash(); }} />
+        </Card>
+
+        <Card title="Admin credentials">
+          <Field label="Username" value={newUser} onChange={setNewUser} />
+          <Field label="New password (leave blank to keep current)" value={newPass} onChange={setNewPass} />
+          <button
+            onClick={() => {
+              const u = newUser.trim();
+              if (!u) { setCredMsg("Username cannot be empty."); return; }
+              if (newPass && newPass.length < 4) { setCredMsg("Password must be at least 4 characters."); return; }
+              updateCreds({ username: u, password: newPass || (prompt("Re-enter current password to confirm username change") ?? "") });
+              setCredMsg("✓ Credentials updated. Use them next sign-in.");
+              setNewPass("");
+              setTimeout(() => setCredMsg(""), 2500);
+            }}
+            className="rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] hover:bg-accent2"
+          >
+            Update credentials
+          </button>
+          {credMsg && <p className="text-xs text-muted-foreground">{credMsg}</p>}
         </Card>
 
         <Card title="Announcements">
