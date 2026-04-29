@@ -328,3 +328,48 @@ function SectionHead({
     </div>
   );
 }
+
+const waitlistSchema = z.string().trim().min(1, "Email is required").max(255).email("Please enter a valid email");
+
+function WaitlistForm() {
+  const { addEmail } = useSiteSettings();
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const result = waitlistSchema.safeParse(email);
+    if (!result.success) {
+      setError(result.error.issues[0]?.message ?? "Invalid email");
+      setDone(false);
+      return;
+    }
+    setError("");
+    addEmail({ email: result.data, source: "waitlist" });
+    setDone(true);
+    setEmail("");
+  };
+
+  return (
+    <>
+      <form className="flex flex-wrap gap-2.5" onSubmit={onSubmit} noValidate>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); setDone(false); setError(""); }}
+          placeholder="Enter your email address"
+          className="min-w-[210px] flex-1 rounded-md border border-border bg-bg3 px-4 py-2.5 text-sm text-foreground transition-all placeholder:text-text3 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-soft"
+        />
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-display text-sm font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] transition-all hover:-translate-y-0.5 hover:bg-accent2"
+        >
+          Join Waitlist <ArrowRight size={16} />
+        </button>
+      </form>
+      {error && <p className="mt-2 text-left text-xs text-destructive">{error}</p>}
+      {done && <p className="mt-2 text-left text-xs text-success">✓ You're on the list! We'll be in touch soon.</p>}
+    </>
+  );
+}
