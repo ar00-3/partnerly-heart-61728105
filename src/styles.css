@@ -45,20 +45,20 @@
 :root {
   --radius: 14px;
   /* Brand palette converted to oklch */
-  --background: oklch(0.16 0.03 264);   /* #0a0e1a */
-  --bg2: oklch(0.19 0.035 264);         /* #0f1422 */
-  --bg3: oklch(0.22 0.04 264);          /* #141828 */
-  --card: oklch(0.24 0.045 265);        /* #161c2e */
-  --card2: oklch(0.27 0.05 265);        /* #1c2438 */
-  --foreground: oklch(0.95 0.015 260);  /* #e8edf8 */
-  --text2: oklch(0.7 0.03 260);         /* #8b98bb */
-  --text3: oklch(0.5 0.03 260);         /* #5a657e */
-  --border: oklch(0.55 0.18 265 / 0.13);
-  --border2: oklch(0.6 0.18 265 / 0.25);
-  --accent: oklch(0.65 0.18 265);       /* #4f7eff */
-  --accent2: oklch(0.74 0.14 265);      /* #7aa0ff */
-  --accent-glow: oklch(0.65 0.18 265 / 0.18);
-  --accent-soft: oklch(0.65 0.18 265 / 0.08);
+  --background: oklch(0.13 0.05 260);   /* navy #060a1a */
+  --bg2: oklch(0.17 0.06 260);          /* navy #0a1230 */
+  --bg3: oklch(0.21 0.07 260);          /* navy #102046 */
+  --card: oklch(0.22 0.075 260);        /* navy card */
+  --card2: oklch(0.26 0.08 260);        /* navy card raised */
+  --foreground: oklch(0.96 0.015 250);  /* near-white */
+  --text2: oklch(0.74 0.04 255);
+  --text3: oklch(0.55 0.05 255);
+  --border: oklch(0.6 0.15 260 / 0.18);
+  --border2: oklch(0.65 0.18 260 / 0.32);
+  --accent: oklch(0.6 0.2 258);         /* navy blue accent */
+  --accent2: oklch(0.72 0.16 258);
+  --accent-glow: oklch(0.6 0.2 258 / 0.22);
+  --accent-soft: oklch(0.6 0.2 258 / 0.1);
   --green: oklch(0.78 0.15 165);        /* #22d3a0 */
   --green-soft: oklch(0.78 0.15 165 / 0.1);
   --red: oklch(0.7 0.2 22);             /* #ff5a5a */

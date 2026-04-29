@@ -6,6 +6,24 @@ export type SiteAnnouncement = {
   body: string;
 };
 
+export type SocialHandles = {
+  instagram: string;
+  twitter: string;
+  linkedin: string;
+  youtube: string;
+  facebook: string;
+};
+
+export type CollectedEmail = {
+  id: string;
+  email: string;
+  name?: string;
+  topic?: string;
+  message?: string;
+  source: "contact" | "waitlist";
+  at: number;
+};
+
 export type SiteSettings = {
   brandName: string;
   tagline: string;
@@ -14,12 +32,14 @@ export type SiteSettings = {
   heroSubtitle: string;
   ctaLabel: string;
   contactEmail: string;
+  social: SocialHandles;
   announcements: SiteAnnouncement[];
 };
 
-const STORAGE_KEY = "leap-skills:site-settings:v1";
+const STORAGE_KEY = "leap-skills:site-settings:v2";
 const CREDS_KEY = "leap-skills:admin-creds:v1";
 const SESSION_KEY = "leap-skills:admin-session:v1";
+const EMAILS_KEY = "leap-skills:collected-emails:v1";
 
 export const defaultSettings: SiteSettings = {
   brandName: "Leap Skills",
@@ -30,6 +50,13 @@ export const defaultSettings: SiteSettings = {
     "Bridge the gap between learning and your career with practical projects, mentorship, and a partner network that gets you hired.",
   ctaLabel: "Join Waitlist",
   contactEmail: "hello@leapskills.com",
+  social: {
+    instagram: "leapskills",
+    twitter: "leapskills",
+    linkedin: "leapskills",
+    youtube: "@leapskills",
+    facebook: "leapskills",
+  },
   announcements: [],
 };
 
@@ -38,9 +65,15 @@ export const defaultCreds = { username: "admin", password: "leap123" };
 type Ctx = {
   settings: SiteSettings;
   update: (patch: Partial<SiteSettings>) => void;
+  updateSocial: (patch: Partial<SocialHandles>) => void;
   addAnnouncement: (a: Omit<SiteAnnouncement, "id">) => void;
   removeAnnouncement: (id: string) => void;
   reset: () => void;
+  // emails
+  emails: CollectedEmail[];
+  addEmail: (e: Omit<CollectedEmail, "id" | "at">) => void;
+  removeEmail: (id: string) => void;
+  clearEmails: () => void;
   // auth
   isAuthed: boolean;
   login: (username: string, password: string) => boolean;
@@ -55,13 +88,23 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(defaultSettings);
   const [creds, setCreds] = useState(defaultCreds);
   const [isAuthed, setIsAuthed] = useState(false);
+  const [emails, setEmails] = useState<CollectedEmail[]>([]);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setSettings({ ...defaultSettings, ...JSON.parse(raw) });
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setSettings({
+          ...defaultSettings,
+          ...parsed,
+          social: { ...defaultSettings.social, ...(parsed.social ?? {}) },
+        });
+      }
       const c = localStorage.getItem(CREDS_KEY);
       if (c) setCreds({ ...defaultCreds, ...JSON.parse(c) });
+      const e = localStorage.getItem(EMAILS_KEY);
+      if (e) setEmails(JSON.parse(e));
       if (sessionStorage.getItem(SESSION_KEY) === "1") setIsAuthed(true);
     } catch {
       /* ignore */
@@ -77,10 +120,20 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const persistEmails = useCallback((next: CollectedEmail[]) => {
+    setEmails(next);
+    try {
+      localStorage.setItem(EMAILS_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   const value = useMemo<Ctx>(
     () => ({
       settings,
       update: (patch) => persist({ ...settings, ...patch }),
+      updateSocial: (patch) => persist({ ...settings, social: { ...settings.social, ...patch } }),
       addAnnouncement: (a) =>
         persist({
           ...settings,
@@ -89,6 +142,11 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
       removeAnnouncement: (id) =>
         persist({ ...settings, announcements: settings.announcements.filter((x) => x.id !== id) }),
       reset: () => persist(defaultSettings),
+      emails,
+      addEmail: (e) =>
+        persistEmails([{ ...e, id: crypto.randomUUID(), at: Date.now() }, ...emails]),
+      removeEmail: (id) => persistEmails(emails.filter((x) => x.id !== id)),
+      clearEmails: () => persistEmails([]),
       isAuthed,
       currentUsername: creds.username,
       login: (username, password) => {
@@ -108,7 +166,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
         try { localStorage.setItem(CREDS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
       },
     }),
-    [settings, persist, isAuthed, creds],
+    [settings, persist, emails, persistEmails, isAuthed, creds],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
