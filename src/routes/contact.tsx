@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageCircle, MapPin } from "lucide-react";
 import { z } from "zod";
+import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -28,6 +29,7 @@ const contactSchema = z.object({
 });
 
 function ContactPage() {
+  const { settings, addEmail } = useSiteSettings();
   const [form, setForm] = useState({ name: "", email: "", topic: "General question", message: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
@@ -43,6 +45,13 @@ function ContactPage() {
       return;
     }
     setErrors({});
+    addEmail({
+      email: result.data.email,
+      name: result.data.name,
+      topic: result.data.topic,
+      message: result.data.message,
+      source: "contact",
+    });
     setSuccess(true);
     setForm({ name: "", email: "", topic: "General question", message: "" });
   };
@@ -62,7 +71,7 @@ function ContactPage() {
 
         <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-4">
-            <ContactCard icon={<Mail size={18} />} title="Email" body="hello@leapskills.com" />
+            <ContactCard icon={<Mail size={18} />} title="Email" body={settings.contactEmail} />
             <ContactCard icon={<MessageCircle size={18} />} title="WhatsApp" body="+92 300 0000000" />
             <ContactCard icon={<MapPin size={18} />} title="Based in" body="South Asia · Remote-first" />
           </div>

@@ -85,7 +85,11 @@ function LoginPage() {
 }
 
 function AdminPage() {
-  const { settings, update, addAnnouncement, removeAnnouncement, reset, logout, currentUsername, updateCreds } = useSiteSettings();
+  const {
+    settings, update, updateSocial, addAnnouncement, removeAnnouncement, reset,
+    logout, currentUsername, updateCreds,
+    emails, removeEmail, clearEmails,
+  } = useSiteSettings();
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
@@ -96,6 +100,27 @@ function AdminPage() {
   const flash = () => {
     setSavedAt(Date.now());
     setTimeout(() => setSavedAt(null), 1500);
+  };
+
+  const exportEmailsCsv = () => {
+    const header = "date,source,name,email,topic,message\n";
+    const rows = emails
+      .map((e) => [
+        new Date(e.at).toISOString(),
+        e.source,
+        e.name ?? "",
+        e.email,
+        e.topic ?? "",
+        (e.message ?? "").replace(/\n/g, " "),
+      ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `leap-skills-emails-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -133,6 +158,58 @@ function AdminPage() {
 
         <Card title="Contact">
           <Field label="Contact email" value={settings.contactEmail} onChange={(v) => { update({ contactEmail: v }); flash(); }} />
+        </Card>
+
+        <Card title="Social media handles">
+          <Field label="Instagram username" value={settings.social.instagram} onChange={(v) => { updateSocial({ instagram: v }); flash(); }} />
+          <Field label="Twitter / X handle" value={settings.social.twitter} onChange={(v) => { updateSocial({ twitter: v }); flash(); }} />
+          <Field label="LinkedIn slug" value={settings.social.linkedin} onChange={(v) => { updateSocial({ linkedin: v }); flash(); }} />
+          <Field label="YouTube handle" value={settings.social.youtube} onChange={(v) => { updateSocial({ youtube: v }); flash(); }} />
+          <Field label="Facebook page" value={settings.social.facebook} onChange={(v) => { updateSocial({ facebook: v }); flash(); }} />
+        </Card>
+
+        <Card title={`Collected emails (${emails.length})`}>
+          <div className="mb-3 flex flex-wrap gap-2">
+            <button
+              onClick={exportEmailsCsv}
+              disabled={emails.length === 0}
+              className="rounded-md border border-border2 px-3 py-1.5 text-xs font-medium text-accent2 hover:bg-accent-soft disabled:opacity-40"
+            >
+              ⬇ Export CSV
+            </button>
+            <button
+              onClick={() => { if (confirm("Delete all collected emails?")) clearEmails(); }}
+              disabled={emails.length === 0}
+              className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent-soft disabled:opacity-40"
+            >
+              Clear all
+            </button>
+          </div>
+          {emails.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No emails collected yet. Submissions from the Contact form land here.</p>
+          ) : (
+            <ul className="space-y-2">
+              {emails.map((e) => (
+                <li key={e.id} className="flex items-start justify-between gap-3 rounded-md border border-border bg-bg2 p-3">
+                  <div className="min-w-0">
+                    <div className="font-display text-sm font-semibold text-foreground">
+                      {e.name || "Anonymous"} · <span className="text-accent2">{e.email}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(e.at).toLocaleString()} · {e.source} · {e.topic || "—"}
+                    </div>
+                    {e.message && <div className="mt-1 truncate text-sm text-muted-foreground">{e.message}</div>}
+                  </div>
+                  <button
+                    onClick={() => removeEmail(e.id)}
+                    className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent-soft"
+                  >
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
 
         <Card title="Admin credentials">
