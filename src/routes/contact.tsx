@@ -32,11 +32,11 @@ function ContactPage() {
   const { settings, addEmail } = useSiteSettings();
   const [form, setForm] = useState({ name: "", email: "", topic: "General question", message: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [success, setSuccess] = useState(false);
+  const [successEmail, setSuccessEmail] = useState<string | null>(null);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSuccess(false);
+    setSuccessEmail(null);
     const result = contactSchema.safeParse(form);
     if (!result.success) {
       const map: Record<string, string> = {};
@@ -52,7 +52,7 @@ function ContactPage() {
       message: result.data.message,
       source: "contact",
     });
-    setSuccess(true);
+    setSuccessEmail(result.data.email);
     setForm({ name: "", email: "", topic: "General question", message: "" });
   };
 
@@ -120,10 +120,10 @@ function ContactPage() {
                 placeholder="Tell us a bit more…"
               />
             </Field>
-            {success && (
-              <p className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
-                ✓ Thanks! We'll get back to you shortly.
-              </p>
+            {successEmail && (
+              <div className="rounded-md border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success">
+                ✓ Thanks! We've received your message and will reply to <strong>{successEmail}</strong> shortly.
+              </div>
             )}
             <button
               type="submit"

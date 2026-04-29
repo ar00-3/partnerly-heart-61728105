@@ -369,7 +369,11 @@ function WaitlistForm() {
         </button>
       </form>
       {error && <p className="mt-2 text-left text-xs text-destructive">{error}</p>}
-      {done && <p className="mt-2 text-left text-xs text-success">✓ You're on the list! We'll be in touch soon.</p>}
+      {done && (
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-xs font-medium text-success">
+          <Check size={14} /> You're on the list! We'll be in touch soon.
+        </div>
+      )}
     </>
   );
 }
