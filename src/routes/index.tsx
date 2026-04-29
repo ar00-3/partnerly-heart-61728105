@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PartnersStrip } from "@/components/PartnersStrip";
 import { ArrowRight, Check, X } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings";
+import { z } from "zod";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -69,26 +72,7 @@ function HomePage() {
           </p>
 
           <div id="waitlist" className="fade-up delay-2 mx-auto mt-9 max-w-[460px]" style={{ scrollMarginTop: 90 }}>
-            <form
-              className="flex flex-wrap gap-2.5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                alert("Thanks! We'll be in touch soon.");
-              }}
-            >
-              <input
-                type="email"
-                required
-                placeholder="Enter your email address"
-                className="min-w-[210px] flex-1 rounded-md border border-border bg-bg3 px-4 py-2.5 text-sm text-foreground transition-all placeholder:text-text3 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-soft"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-display text-sm font-semibold text-white shadow-[0_0_18px_var(--accent-glow)] transition-all hover:-translate-y-0.5 hover:bg-accent2"
-              >
-                Join Waitlist <ArrowRight size={16} />
-              </button>
-            </form>
+            <WaitlistForm />
             <p className="mt-3 text-[0.76rem] text-text3">🔒 No spam. Unsubscribe anytime. Your data is safe with us.</p>
           </div>
 
