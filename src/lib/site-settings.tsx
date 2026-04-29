@@ -74,6 +74,7 @@ type Ctx = {
   addEmail: (e: Omit<CollectedEmail, "id" | "at">) => void;
   removeEmail: (id: string) => void;
   clearEmails: () => void;
+  clearEmailsBySource: (source: CollectedEmail["source"]) => void;
   // auth
   isAuthed: boolean;
   login: (username: string, password: string) => boolean;
@@ -147,6 +148,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
         persistEmails([{ ...e, id: crypto.randomUUID(), at: Date.now() }, ...emails]),
       removeEmail: (id) => persistEmails(emails.filter((x) => x.id !== id)),
       clearEmails: () => persistEmails([]),
+      clearEmailsBySource: (source) => persistEmails(emails.filter((x) => x.source !== source)),
       isAuthed,
       currentUsername: creds.username,
       login: (username, password) => {
