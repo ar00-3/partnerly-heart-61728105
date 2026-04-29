@@ -76,9 +76,6 @@ function LoginPage() {
         >
           Sign in
         </button>
-        <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          Default: <code className="text-accent2">admin</code> / <code className="text-accent2">leap123</code>
-        </p>
       </form>
     </section>
   );
